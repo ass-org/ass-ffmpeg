@@ -46,28 +46,42 @@ def do_setup(context, proj, proj_dir: Path) -> None:
     run_cmd(proj_dir, cmd)
 
 
+def _stage_dir(proj_dir: Path) -> Path:
+    return proj_dir / "build" / "stage"
+
+
 def do_make(context, proj, proj_dir: Path) -> None:
     if context.options.profile == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping build.")
         return
+    stage = _stage_dir(proj_dir)
     plat = context.host.sys_platform
     if plat in ("linux", "steamrt"):
-        run_cmd(proj_dir, ["bash", "scripts/build-linux.sh"])
+        run_cmd(proj_dir, ["bash", "scripts/build-linux.sh", f"--prefix={stage}"])
     elif plat == "darwin":
-        run_cmd(proj_dir, ["bash", "scripts/build-darwin.sh"])
+        run_cmd(proj_dir, ["bash", "scripts/build-darwin.sh", f"--prefix={stage}"])
     elif plat == "win32":
-        run_cmd(proj_dir, ["bash", "scripts/build-win32.sh"])
+        run_cmd(proj_dir, ["bash", "scripts/build-win32.sh", str(stage)])
     else:
         raise RuntimeError(f"Unsupported platform for ass-ffmpeg: {plat}")
+
+    # Make pkg-config .pc files relocatable and drop unneeded C example sources
+    for pc_file in stage.rglob("*.pc"):
+        rel_depth = len(pc_file.parent.relative_to(stage).parts)
+        rel_prefix = "${pcfiledir}" + ("/.." * rel_depth)
+        lines = pc_file.read_text(encoding="utf-8").splitlines()
+        new_lines = [f"prefix={rel_prefix}" if l.startswith("prefix=") else l for l in lines]
+        pc_file.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+    examples_dir = stage / "share" / "ffmpeg" / "examples"
+    if examples_dir.is_dir():
+        shutil.rmtree(examples_dir)
 
 
 def do_install(context, proj, proj_dir: Path) -> None:
     if context.options.profile == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping install.")
         return
-    plat = context.host.sys_platform
-    subdir = {"linux": "linux64", "steamrt": "linux64", "darwin": "macos", "win32": "win64"}.get(plat, plat)
-    stage_src = proj_dir / "build" / subdir
+    stage_src = _stage_dir(proj_dir)
     if not stage_src.is_dir():
         raise FileNotFoundError(
             f"[ffmpeg] Built output not found at {stage_src}. Run 'manage.py make ffmpeg' first."
