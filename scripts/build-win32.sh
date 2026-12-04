@@ -27,19 +27,10 @@ mkdir -p "${BUILD_DIR}" "${TOOLS_DIR}"
 printf '%s\n' "${FFMPEG_VERSION}" > "${BUILD_DIR}/.ffmpeg-version"
 
 NV_INC_WIN="$(cygpath -m "${NV_DIR}/include" 2>/dev/null || echo "${NV_DIR}/include")"
-NV_PC_DIR="${BUILD_DIR}/nvcodec-pc"
-mkdir -p "${NV_PC_DIR}"
-cat > "${NV_PC_DIR}/ffnvcodec.pc" <<EOF
-Name: ffnvcodec
-Description: FFmpeg version of Nvidia Codec SDK headers
-Version: ${NV_CODEC_HEADERS_TAG#n}
-Cflags: -I${NV_INC_WIN}
-EOF
-export PKG_CONFIG_PATH="${NV_PC_DIR}:${PKG_CONFIG_PATH:-}"
 
-# Minimal pkg-config shim so FFmpeg configure detects ffnvcodec without MSYS2 pkg-config
-if ! command -v pkg-config >/dev/null 2>&1; then
-    cat > "${TOOLS_DIR}/pkg-config" <<EOF
+# Always prepend our minimal pkg-config shim on Windows so Strawberry/MinGW pkg-config
+# never chokes on MSYS paths in PKG_CONFIG_PATH.
+cat > "${TOOLS_DIR}/pkg-config" <<EOF
 #!/usr/bin/env bash
 for arg in "\$@"; do
     case "\$arg" in
@@ -59,9 +50,8 @@ for arg in "\$@"; do
 done
 exit 0
 EOF
-    chmod +x "${TOOLS_DIR}/pkg-config"
-    export PATH="${TOOLS_DIR}:${PATH}"
-fi
+chmod +x "${TOOLS_DIR}/pkg-config"
+export PATH="${TOOLS_DIR}:${PATH}"
 
 ASM_FLAGS=()
 if ! command -v nasm >/dev/null 2>&1 && ! command -v yasm >/dev/null 2>&1; then
