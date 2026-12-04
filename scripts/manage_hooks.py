@@ -18,10 +18,22 @@ import logging
 import shutil
 from pathlib import Path
 
-from manage_lib.build_helpers import get_project_install_dir
+from manage_lib.build_helpers import get_project_install_dir, require_tools
 from manage_lib.utils import run_cmd
 
 logger = logging.getLogger(__name__)
+
+
+def do_doctor(context, proj, proj_dir: Path) -> None:
+    if context.options.profile == "distro" or getattr(context.options, "skip_build_checks", False):
+        return
+    plat = context.host.sys_platform
+    if plat in ("linux", "steamrt"):
+        require_tools(proj.name, ["bash", "make", "pkg-config"])
+    elif plat == "darwin":
+        require_tools(proj.name, ["bash", "make"])
+    elif plat == "win32":
+        require_tools(proj.name, ["bash"])
 
 
 def do_setup(context, proj, proj_dir: Path) -> None:
