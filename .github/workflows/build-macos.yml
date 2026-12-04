@@ -51,6 +51,7 @@ jobs:
         with:
           name: ${{ env.ARTIFACT }}
           path: artifacts/${{ env.ARTIFACT }}
+          compression-level: 0
           retention-days: 90
 
       - name: publish release / prerelease
