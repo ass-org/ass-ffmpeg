@@ -26,9 +26,19 @@ TOOLS_DIR="${ROOT_DIR}/build/win64-tools"
 mkdir -p "${BUILD_DIR}" "${TOOLS_DIR}"
 printf '%s\n' "${FFMPEG_VERSION}" > "${BUILD_DIR}/.ffmpeg-version"
 
+NV_INC_WIN="$(cygpath -m "${NV_DIR}/include" 2>/dev/null || echo "${NV_DIR}/include")"
+NV_PC_DIR="${BUILD_DIR}/nvcodec-pc"
+mkdir -p "${NV_PC_DIR}"
+cat > "${NV_PC_DIR}/ffnvcodec.pc" <<EOF
+Name: ffnvcodec
+Description: FFmpeg version of Nvidia Codec SDK headers
+Version: ${NV_CODEC_HEADERS_TAG#n}
+Cflags: -I${NV_INC_WIN}
+EOF
+export PKG_CONFIG_PATH="${NV_PC_DIR}:${PKG_CONFIG_PATH:-}"
+
 # Minimal pkg-config shim so FFmpeg configure detects ffnvcodec without MSYS2 pkg-config
 if ! command -v pkg-config >/dev/null 2>&1; then
-    NV_INC_WIN="$(cygpath -m "${NV_DIR}/include" 2>/dev/null || echo "${NV_DIR}/include")"
     cat > "${TOOLS_DIR}/pkg-config" <<EOF
 #!/usr/bin/env bash
 for arg in "\$@"; do
