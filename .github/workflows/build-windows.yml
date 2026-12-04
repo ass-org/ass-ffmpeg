@@ -30,6 +30,9 @@ jobs:
           repository: ${{ github.repository_owner }}/ass
           path: ass
 
+      - name: Setup MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: setup
         working-directory: ass
         shell: bash

@@ -18,7 +18,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from manage_lib.build_helpers import get_project_install_dir, require_tools
+from manage_lib.build_helpers import find_bash, get_project_install_dir, require_tools
 from manage_lib.utils import run_cmd
 
 logger = logging.getLogger(__name__)
@@ -40,7 +40,8 @@ def do_setup(context, proj, proj_dir: Path) -> None:
     if context.options.profile == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping source fetch.")
         return
-    cmd = ["bash", "scripts/fetch-ffmpeg.sh"]
+    bash = find_bash() or "bash"
+    cmd = [bash, "scripts/fetch-ffmpeg.sh"]
     if context.host.sys_platform in ("linux", "steamrt", "win32"):
         cmd.append("--with-nv-codec-headers")
     run_cmd(proj_dir, cmd)
@@ -55,13 +56,14 @@ def do_make(context, proj, proj_dir: Path) -> None:
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping build.")
         return
     stage = _stage_dir(proj_dir)
+    bash = find_bash() or "bash"
     plat = context.host.sys_platform
     if plat in ("linux", "steamrt"):
-        run_cmd(proj_dir, ["bash", "scripts/build-linux.sh", f"--prefix={stage}"])
+        run_cmd(proj_dir, [bash, "scripts/build-linux.sh", f"--prefix={stage}"])
     elif plat == "darwin":
-        run_cmd(proj_dir, ["bash", "scripts/build-darwin.sh", f"--prefix={stage}"])
+        run_cmd(proj_dir, [bash, "scripts/build-darwin.sh", f"--prefix={stage}"])
     elif plat == "win32":
-        run_cmd(proj_dir, ["bash", "scripts/build-win32.sh", str(stage)])
+        run_cmd(proj_dir, [bash, "scripts/build-win32.sh", str(stage)])
     else:
         raise RuntimeError(f"Unsupported platform for ass-ffmpeg: {plat}")
 
