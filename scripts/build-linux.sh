@@ -19,8 +19,8 @@ done
 
 "${SCRIPT_DIR}/fetch-ffmpeg.sh" --with-nv-codec-headers
 
-SRC_DIR="${ROOT_DIR}/src/ffmpeg-${FFMPEG_VERSION}"
-NV_DIR="${ROOT_DIR}/src/nv-codec-headers-${NV_CODEC_HEADERS_TAG}"
+SRC_DIR="${ROOT_DIR}/build/src/ffmpeg-${FFMPEG_VERSION}"
+NV_DIR="${ROOT_DIR}/build/src/nv-codec-headers-${NV_CODEC_HEADERS_TAG}"
 BUILD_DIR="${ROOT_DIR}/build/linux-${ARCH}"
 if [[ -d "${BUILD_DIR}" ]] && [[ "$(cat "${BUILD_DIR}/.ffmpeg-version" 2>/dev/null || true)" != "${FFMPEG_VERSION}" ]]; then
     echo "[ass-ffmpeg] FFmpeg version changed -> cleaning ${BUILD_DIR}..."

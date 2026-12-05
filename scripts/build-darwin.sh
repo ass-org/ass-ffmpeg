@@ -19,7 +19,7 @@ done
 
 "${SCRIPT_DIR}/fetch-ffmpeg.sh"
 
-SRC_DIR="${ROOT_DIR}/src/ffmpeg-${FFMPEG_VERSION}"
+SRC_DIR="${ROOT_DIR}/build/src/ffmpeg-${FFMPEG_VERSION}"
 NCPU="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
 build_single_arch() {
