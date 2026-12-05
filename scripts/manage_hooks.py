@@ -51,7 +51,7 @@ def _stage_dir(proj_dir: Path) -> Path:
     return proj_dir / "build" / "stage"
 
 
-def do_make(context, proj, proj_dir: Path) -> None:
+def do_build(context, proj, proj_dir: Path) -> None:
     if context.options.profile == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping build.")
         return
@@ -86,7 +86,7 @@ def do_install(context, proj, proj_dir: Path) -> None:
     stage_src = _stage_dir(proj_dir)
     if not stage_src.is_dir():
         raise FileNotFoundError(
-            f"[ffmpeg] Built output not found at {stage_src}. Run 'manage.py make ffmpeg' first."
+            f"[ffmpeg] Built output not found at {stage_src}. Run 'manage.py build ffmpeg' first."
         )
     inst_dir = get_project_install_dir(context, proj.name)
     if inst_dir.exists():
