@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 def do_doctor(context, proj, proj_dir: Path) -> None:
-    if context.options.profile == "distro" or getattr(context.options, "skip_build_checks", False):
+    if context.options.dist == "distro" or getattr(context.options, "skip_build_checks", False):
         return
     plat = context.host.sys_platform
     if plat in ("linux", "steamrt"):
@@ -37,7 +37,7 @@ def do_doctor(context, proj, proj_dir: Path) -> None:
 
 
 def do_setup(context, proj, proj_dir: Path) -> None:
-    if context.options.profile == "distro":
+    if context.options.dist == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping source fetch.")
         return
     bash = find_bash() or "bash"
@@ -52,7 +52,7 @@ def _stage_dir(proj_dir: Path) -> Path:
 
 
 def do_build(context, proj, proj_dir: Path) -> None:
-    if context.options.profile == "distro":
+    if context.options.dist == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping build.")
         return
     stage = _stage_dir(proj_dir)
@@ -80,7 +80,7 @@ def do_build(context, proj, proj_dir: Path) -> None:
 
 
 def do_install(context, proj, proj_dir: Path) -> None:
-    if context.options.profile == "distro":
+    if context.options.dist == "distro":
         logger.info("[ffmpeg] Distro profile uses system FFmpeg; skipping install.")
         return
     stage_src = _stage_dir(proj_dir)
