@@ -27,7 +27,10 @@ verify_sha256() {
         echo "[ass-ffmpeg] ERROR: neither sha256sum nor shasum found to verify ${file}" >&2
         exit 1
     fi
-    if [[ "${actual,,}" != "${expected,,}" ]]; then
+    local actual_lc expected_lc
+    actual_lc="$(printf '%s' "${actual}" | tr '[:upper:]' '[:lower:]')"
+    expected_lc="$(printf '%s' "${expected}" | tr '[:upper:]' '[:lower:]')"
+    if [[ "${actual_lc}" != "${expected_lc}" ]]; then
         echo "[ass-ffmpeg] SHA-256 mismatch for $(basename "${file}"): expected ${expected}, got ${actual}" >&2
         exit 1
     fi
