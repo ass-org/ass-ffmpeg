@@ -1,8 +1,7 @@
+build/
 downloads/
 src/
-build/
-build-lin/
-build-mac/
-build-win/
-__pycache__/
-*.pyc
+dist/
+__pycache__
+*.swp
+*~
