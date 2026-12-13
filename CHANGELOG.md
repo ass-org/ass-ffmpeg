@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v0.5.4
+
+- fix(build): ship licence files, rename downloads to download
+- feat(build): allow perf tracing (with -fno-omit-frame-pointer)
+
 ## v0.5.0
 
 First compilable thing, mostly advancd Hello World.
