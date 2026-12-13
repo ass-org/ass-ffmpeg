@@ -68,7 +68,7 @@ build_single_arch() {
             --arch="${target_arch}" \
             ${cross_flags[@]+"${cross_flags[@]}"} \
             --cc="clang" \
-            --extra-cflags="${extra_cflags}" \
+            --extra-cflags="${extra_cflags} -fno-omit-frame-pointer" \
             --extra-ldflags="${extra_ldflags}" \
             "${FFMPEG_COMMON_FLAGS[@]}" \
             ${asm_flags[@]+"${asm_flags[@]}"} \

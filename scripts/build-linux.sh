@@ -76,6 +76,7 @@ fi
     "${SRC_DIR}/configure" \
         --prefix="${PREFIX}" \
         --arch="${ARCH}" \
+        --extra-cflags="-fno-omit-frame-pointer" \
         "${FFMPEG_COMMON_FLAGS[@]}" \
         "${ASM_FLAGS[@]}" \
         "${HW_FLAGS[@]}" \
