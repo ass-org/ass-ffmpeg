@@ -18,8 +18,8 @@ import logging
 import shutil
 from pathlib import Path
 
-from manage_lib.build_helpers import find_bash, get_project_install_dir, require_tools
-from manage_lib.utils import download_file, extract_archive, run_cmd
+from manage_lib.builders.build_helpers import find_bash, get_project_install_dir, require_tools
+from manage_lib.core.utils import download_file, extract_archive, run_cmd
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ def do_setup(context, proj, proj_dir: Path) -> None:
     if context.options.dist == "distro":
         return
     cfg = _read_ffmpeg_version(proj_dir)
-    dl_dir = proj_dir / "downloads"
+    dl_dir = proj_dir / "download"
     src_root = proj_dir / "build" / "src"
     src_root.mkdir(parents=True, exist_ok=True)
 
@@ -111,4 +111,15 @@ def do_install(context, proj, proj_dir: Path) -> None:
     if inst_dir.exists():
         shutil.rmtree(inst_dir)
     shutil.copytree(stage, inst_dir, symlinks=True)
+    cands = [
+        proj_dir / "src" / "COPYING.GPLv3",
+        proj_dir / "src" / "LICENSE.md",
+        proj_dir / "LICENSE",
+        *sorted(proj_dir.glob("build/src/ffmpeg-*/COPYING.GPLv3")),
+        *sorted(proj_dir.glob("build/src/ffmpeg-*/LICENSE.md")),
+    ]
+    for cand in cands:
+        if cand.is_file():
+            shutil.copy2(cand, inst_dir / "LICENSE")
+            break
     logger.info(f"[ffmpeg] Installed {stage} -> {inst_dir}")
