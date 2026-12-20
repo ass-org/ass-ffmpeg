@@ -1,7 +1,6 @@
-build/
-downloads/
-src/
-dist/
-__pycache__
+/src/
+/build/
+/dist/
+__pycache__/
 *.swp
 *~

@@ -51,7 +51,7 @@ def do_setup(context, proj, proj_dir: Path) -> None:
     if context.options.dist == "distro":
         return
     cfg = _read_ffmpeg_version(proj_dir)
-    dl_dir = proj_dir / "download"
+    dl_dir = context.paths.workspace_dir / "download"
     src_root = proj_dir / "build" / "src"
     src_root.mkdir(parents=True, exist_ok=True)
 
@@ -73,7 +73,7 @@ def do_setup(context, proj, proj_dir: Path) -> None:
             extract_archive(nv_tarball, src_root)
 
 
-def do_build(context, proj, proj_dir: Path) -> None:
+def do_make(context, proj, proj_dir: Path) -> None:
     if context.options.dist == "distro":
         return
     stage = proj_dir / "build" / "stage"
@@ -93,7 +93,7 @@ def do_build(context, proj, proj_dir: Path) -> None:
         rel_prefix = "${pcfiledir}" + ("/.." * rel_depth)
         lines = pc_file.read_text(encoding="utf-8").splitlines()
         pc_file.write_text(
-            "\n".join(f"prefix={rel_prefix}" if l.startswith("prefix=") else l for l in lines) + "\n",
+            "\n".join(f"prefix={rel_prefix}" if line.startswith("prefix=") else line for line in lines) + "\n",
             encoding="utf-8",
         )
     examples_dir = stage / "share" / "ffmpeg" / "examples"
